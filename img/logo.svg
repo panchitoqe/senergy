@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="190" viewBox="0 0 720 190" role="img" aria-labelledby="title desc">
+  <title id="title">Senergy Servicio en Energía</title>
+  <desc id="desc">Símbolo triangular azul con rayo naranja y texto Senergy Servicio en Energía</desc>
+  <defs>
+    <linearGradient id="tri" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a8d9ec"/>
+      <stop offset="0.46" stop-color="#397daa"/>
+      <stop offset="1" stop-color="#0b2341"/>
+    </linearGradient>
+    <linearGradient id="word" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8db9cf"/>
+      <stop offset="0.38" stop-color="#0b2341"/>
+      <stop offset="1" stop-color="#007bff"/>
+    </linearGradient>
+    <linearGradient id="fire" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#ed502e"/>
+      <stop offset="0.55" stop-color="#ffb51b"/>
+      <stop offset="1" stop-color="#ed502e"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(8 10)">
+    <path d="M80 0 8 166 152 178 222 112 155 35z" fill="url(#tri)" stroke="#1d5f8e" stroke-width="3"/>
+    <path d="M80 0 96 167 152 178 222 112 155 35z" fill="#0b2341" opacity=".55"/>
+    <path d="M80 0 8 166 96 167z" fill="#75b7d1" opacity=".45"/>
+    <path d="M64 57 39 109 78 112 91 82z" fill="#ed502e" stroke="#1d5f8e" stroke-width="5"/>
+    <path d="M51 122 36 151 70 154 79 132z" fill="#007bff" stroke="#1d5f8e" stroke-width="5"/>
+    <path d="M45 150 35 169 65 171 71 157z" fill="#20a94b" stroke="#1d5f8e" stroke-width="4"/>
+    <path d="M143 26 91 86 119 79 87 139 174 67 139 76z" fill="url(#fire)" stroke="#ffca38" stroke-width="2"/>
+  </g>
+  <text x="250" y="112" fill="url(#word)" font-family="Arial Black, Arial, sans-serif" font-size="78" font-weight="900" letter-spacing="-3">SENERGY</text>
+  <text x="355" y="153" fill="#006b9d" font-family="Arial, sans-serif" font-size="23" font-weight="700" letter-spacing="5">SERVICIO EN ENERGIA</text>
+</svg>
