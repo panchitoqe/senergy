@@ -1,0 +1,9 @@
+# Senergy — control de caché del navegador
+# Las páginas (HTML), el sitemap y el manifest se revisan en el servidor en cada visita,
+# así los cambios publicados se ven al instante. El navegador solo vuelve a descargar
+# el archivo si cambió (usa ETag / Last-Modified), por lo que no hace la web más lenta.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html?|xml|webmanifest|txt)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

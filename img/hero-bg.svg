@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="">
+  <defs>
+    <linearGradient id="hb" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#071527"/>
+      <stop offset="0.5" stop-color="#0b2341"/>
+      <stop offset="1" stop-color="#123a6d"/>
+    </linearGradient>
+    <pattern id="hg" width="56" height="56" patternUnits="userSpaceOnUse">
+      <path d="M56 0H0v56" fill="none" stroke="#ffffff" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="hr" cx="0.78" cy="0.22" r="0.62">
+      <stop offset="0" stop-color="#ed502e" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#ed502e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="hb2" cx="0.14" cy="0.82" r="0.55">
+      <stop offset="0" stop-color="#007bff" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#007bff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#hb)"/>
+  <rect width="1600" height="900" fill="url(#hg)"/>
+  <rect width="1600" height="900" fill="url(#hr)"/>
+  <rect width="1600" height="900" fill="url(#hb2)"/>
+  <g opacity="0.13" fill="#ffffff" transform="translate(1120 340) scale(30)">
+    <path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12L13 2z"/>
+  </g>
+</svg>

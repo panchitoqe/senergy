@@ -1,0 +1,7 @@
+Videos de los servicios (reemplazan la 3.a imagen de la galeria):
+
+  esquemas-rechazo.mp4    + esquemas-rechazo.vtt    (subtitulos en espanol, opcional)
+  pruebas-electricas.mp4  + pruebas-electricas.vtt
+
+Copiar los archivos con estos nombres y ejecutar:  node tools/build.mjs
+Mientras no exista el .mp4, la pagina muestra "Video introductorio - Proximamente".

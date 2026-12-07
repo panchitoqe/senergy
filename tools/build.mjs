@@ -10,6 +10,7 @@ import {
   site,
   icons,
   products,
+  productCategories,
   services,
   values,
   stats,
@@ -22,8 +23,12 @@ import {
   portfolio,
   portfolioFilters,
 } from './content.mjs';
+import { datasheetPdf } from './pdf.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+// Cambiar este valor cada vez que se modifiquen css/styles.css o js/main.js
+// para que los navegadores descarguen la versión nueva.
+const ASSET_VERSION = '20261207b';
 const root = path.join(__dirname, '..');
 
 const write = (rel, content) => {
@@ -49,6 +54,10 @@ const EXTRA_ICONS = {
   close: 'M6 6l12 12M18 6L6 18',
   menu: 'M4 7h16M4 12h16M4 17h16',
   plus: 'M12 5v14M5 12h14',
+  download: 'M12 3v12m-5-5 5 5 5-5M5 21h14',
+  file: 'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6zm0 0v6h6M8 13h8M8 17h5',
+  chevron: 'M6 9l6 6 6-6',
+  refresh: 'M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8M21 3v5h-5',
   quote:
     'M9 7H5a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h2v1a3 3 0 0 1-3 3v2a5 5 0 0 0 5-5V9a2 2 0 0 0-2-2zm11 0h-4a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h2v1a3 3 0 0 1-3 3v2a5 5 0 0 0 5-5V9a2 2 0 0 0-2-2z',
 };
@@ -69,7 +78,7 @@ const iconFilled = (name, cls = '') => {
 /* ================================================================== */
 const LOGO_BOLT = 'M27.6 3 10.2 28h10.4l-2.6 17L37.8 20H27.2L27.6 3z';
 
-const logoImage = (root = '') => `<img class="brand__logo" src="${root}img/logo.png" alt="Senergy — Servicio en Energía" width="720" height="190" loading="eager">`;
+const logoImage = (root = '') => `<img class="brand__logo" src="${root}img/logo-senergy.png" alt="Senergy — Servicio en Energía" width="1200" height="361" loading="eager">`;
 
 // Logo horizontal basado en la identidad proporcionada por el cliente.
 // Transparente para integrarse correctamente sobre el encabezado blanco.
@@ -193,7 +202,11 @@ const subMenu = (items, activeSlug) =>
     .join('');
 
 function header({ root: r, active, activeSlug = '' }) {
-  const prodItems = products.map((p) => ({ ...p, href: `${r}productos/${p.slug}.html` }));
+  const prodItems = productCategories.map((c) => ({
+    title: c.title,
+    slug: c.slugs[0],
+    href: `${r}productos/${c.slugs[0]}.html`,
+  }));
   const servItems = services.map((s) => ({ ...s, href: `${r}servicios/${s.slug}.html` }));
 
   return `<header class="site-header" id="site-header">
@@ -205,26 +218,26 @@ function header({ root: r, active, activeSlug = '' }) {
       <nav class="nav" id="primary-nav" aria-label="Navegación principal">
         <ul class="nav__list">
           ${navLink(`${r}index.html`, 'Inicio', active === 'inicio')}
-          ${navLink(`${r}nosotros.html`, 'Nosotros', active === 'nosotros')}
+          ${navLink(`${r}index.html#nosotros`, 'Nosotros', active === 'nosotros')}
           <li class="nav__item nav__item--sub${active === 'productos' ? ' is-active' : ''}">
-            <button type="button" class="nav__link nav__sub-toggle" aria-expanded="false" aria-controls="sub-productos">
-              Productos ${icon('plus', 'nav__chevron')}
-            </button>
+            <div class="nav__row">
+              <a class="nav__link" href="${r}productos/index.html">Productos</a>
+              <button type="button" class="nav__sub-toggle" aria-expanded="false" aria-controls="sub-productos" aria-label="Mostrar opciones de Productos">${icon('plus', 'nav__chevron')}</button>
+            </div>
             <ul class="nav__sub" id="sub-productos">${subMenu(prodItems, activeSlug)}</ul>
           </li>
           <li class="nav__item nav__item--sub${active === 'servicios' ? ' is-active' : ''}">
-            <button type="button" class="nav__link nav__sub-toggle" aria-expanded="false" aria-controls="sub-servicios">
-              Servicios ${icon('plus', 'nav__chevron')}
-            </button>
+            <div class="nav__row">
+              <a class="nav__link" href="${r}servicios/index.html">Servicios</a>
+              <button type="button" class="nav__sub-toggle" aria-expanded="false" aria-controls="sub-servicios" aria-label="Mostrar opciones de Servicios">${icon('plus', 'nav__chevron')}</button>
+            </div>
             <ul class="nav__sub" id="sub-servicios">${subMenu(servItems, activeSlug)}</ul>
           </li>
           ${navLink(`${r}blog.html`, 'Blog', active === 'blog')}
-          ${navLink(`${r}contacto.html`, 'Contacto', active === 'contacto')}
         </ul>
       </nav>
 
       <div class="site-header__actions">
-        <a class="btn btn--accent btn--sm header-cta" href="${r}contacto.html">Solicitar cotización</a>
         <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="primary-nav" aria-label="Abrir menú de navegación">
           ${icon('menu', 'nav-toggle__open')}${icon('close', 'nav-toggle__close')}
         </button>
@@ -233,6 +246,12 @@ function header({ root: r, active, activeSlug = '' }) {
     <div class="nav-scrim" data-nav-scrim hidden></div>
   </header>`;
 }
+
+const SOCIAL_ICONS = {"facebook":"<svg class=\"icon\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M14 8h2.5V5H14c-2.5 0-4 1.6-4 4v2H8v3h2v7h3v-7h2.5l.5-3h-3V9.5c0-.8.4-1.5 1.5-1.5z\"/></svg>","instagram":"<svg class=\"icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/><circle cx=\"17.5\" cy=\"6.5\" r=\"1\" fill=\"currentColor\" stroke=\"none\"/></svg>","tiktok":"<svg class=\"icon\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M16.5 3c.3 2.4 1.7 3.9 4 4v3.1c-1.4 0-2.7-.4-4-1.2v6.3a5.2 5.2 0 1 1-5.2-5.2c.3 0 .6 0 .9.1v3.2a2 2 0 1 0 1.1 1.8V3z\"/></svg>","linkedin":"<svg class=\"icon\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm2.5 6.5v7.5h2.6V9.5zM7.8 6.2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM11 9.5v7.5h2.6v-4c0-1 .6-1.6 1.5-1.6s1.3.6 1.3 1.6v4H19v-4.5c0-2.2-1.2-3.2-2.8-3.2-1.3 0-1.9.7-2.2 1.2V9.5z\"/></svg>","youtube":"<svg class=\"icon\" viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z\"/></svg>"};
+const SOCIAL_NETWORKS = [["facebook","https://www.facebook.com/usu.ario/","Facebook"],["instagram","https://www.instagram.com/senergyperu/","Instagram"],["tiktok","https://www.tiktok.com/@senergyperu","TikTok"],["linkedin","https://www.linkedin.com/company/senergy-servicios-en-energia-s-a-c/","LinkedIn"]];
+const socialLinks = () =>
+  SOCIAL_NETWORKS.map(([k, u, n]) => `<a href="${u}" target="_blank" rel="noopener noreferrer" aria-label="${n} de Senergy">${SOCIAL_ICONS[k]}</a>`).join('') +
+  `<a href="${site.whatsapp}" target="_blank" rel="noopener noreferrer" aria-label="Escríbenos por WhatsApp">${icon('whatsapp')}</a>`;
 
 function footer({ root: r }) {
   return `<footer class="site-footer" id="footer">
@@ -249,23 +268,18 @@ function footer({ root: r }) {
                 <li>${icon('pin')}<span>${esc(site.address.street)}<br>${esc(site.address.city)}, ${esc(site.address.country)}</span></li>
                 <li>${icon('phone')}<a href="tel:${site.phoneHref}">${site.phone}</a></li>
                 <li>${icon('mail')}<a href="mailto:${site.email}">${site.email}</a></li>
+                <li>${icon('mail')}<a href="mailto:${site.email2}">${site.email2}</a></li>
               </ul>
-              <div class="social-links">
-                <a href="${site.social.facebook}" target="_blank" rel="noopener noreferrer" aria-label="Facebook de Senergy">${icon('users')}</a>
-                <a href="${site.social.youtube}" target="_blank" rel="noopener noreferrer" aria-label="Canal de YouTube de Senergy">${icon('chart')}</a>
-                <a href="${site.whatsapp}" target="_blank" rel="noopener noreferrer" aria-label="Escríbenos por WhatsApp">${icon('whatsapp')}</a>
-              </div>
+              <div class="social-links">${socialLinks()}</div>
             </div>
           </div>
 
           <div class="footer-col">
             <h2 class="footer-title">Productos</h2>
             <ul class="footer-links">
-              ${products
-                .slice(0, 5)
-                .map((p) => `<li><a href="${r}productos/${p.slug}.html">${esc(p.title)}</a></li>`)
+              ${productCategories
+                .map((c) => `<li><a href="${r}productos/${c.slugs[0]}.html">${esc(c.title)}</a></li>`)
                 .join('\n              ')}
-              <li><a href="${r}productos/index.html">Ver todos los productos</a></li>
             </ul>
           </div>
 
@@ -282,11 +296,10 @@ function footer({ root: r }) {
             <h2 class="footer-title">Enlaces rápidos</h2>
             <ul class="footer-links">
               <li><a href="${r}index.html">Inicio</a></li>
-              <li><a href="${r}nosotros.html">Nosotros</a></li>
-              <li><a href="${r}nosotros.html#valores">Nuestros valores</a></li>
+              <li><a href="${r}index.html#nosotros">Nosotros</a></li>
+              <li><a href="${r}index.html#valores">Nuestros valores</a></li>
               <li><a href="${r}index.html#portafolio">Portafolio</a></li>
               <li><a href="${r}blog.html">Blog</a></li>
-              <li><a href="${r}contacto.html">Contacto</a></li>
             </ul>
             <div class="footer-meta">
               <p><strong>Horario:</strong> ${esc(site.hours)}</p>
@@ -300,8 +313,6 @@ function footer({ root: r }) {
       <div class="container site-footer__bottom-inner">
         <p>© <span data-year>${new Date().getFullYear()}</span> ${esc(site.legalName)}. Todos los derechos reservados.</p>
         <p class="footer-legal">
-          <a href="${r}contacto.html">Contáctanos</a>
-          <span aria-hidden="true">·</span>
           <a href="${r}index.html#faq">Preguntas frecuentes</a>
         </p>
       </div>
@@ -358,15 +369,16 @@ function layout({ root: r = '', title, description, canonical, active, activeSlu
   <meta name="twitter:description" content="${esc(desc)}">
   <meta name="twitter:image" content="${site.domain}img/og-cover.svg">
 
-  <link rel="icon" href="${r}img/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="${r}img/logo.png">
+  <link rel="icon" href="${r}img/icon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="${r}img/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="${r}img/apple-touch-icon.png">
   <link rel="manifest" href="${r}site.webmanifest">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="${r}css/styles.css">
+  <link rel="stylesheet" href="${r}css/styles.css?v=${ASSET_VERSION}">
   <script type="application/ld+json">
 ${JSON.stringify(
   [
@@ -377,7 +389,7 @@ ${JSON.stringify(
       name: site.legalName,
       alternateName: site.name,
       url: site.domain,
-      logo: `${site.domain}img/logo.png`,
+      logo: `${site.domain}img/logo-senergy.png`,
       image: `${site.domain}img/og-cover.svg`,
       description: site.description,
       telephone: site.phone,
@@ -400,7 +412,7 @@ ${JSON.stringify(
         opens: '08:00',
         closes: '18:00',
       },
-      sameAs: [site.social.facebook, site.social.youtube],
+      sameAs: [site.social.facebook, site.social.instagram, site.social.tiktok, site.social.linkedin],
     },
     ...(breadcrumbSchema ? [breadcrumbSchema] : []),
     ...jsonLd,
@@ -417,7 +429,7 @@ ${header({ root: r, active, activeSlug })}
 ${body}
 </main>
 ${footer({ root: r })}
-<script src="${r}js/main.js" defer></script>
+<script src="${r}js/main.js?v=${ASSET_VERSION}" defer></script>
 </body>
 </html>
 `;
@@ -492,7 +504,6 @@ const ctaBand = (r) => `<section class="cta-band">
       <p class="cta-band__text">Cuéntenos su necesidad y le responderemos con una propuesta técnica clara, sin compromiso.</p>
     </div>
     <div class="cta-band__actions">
-      <a class="btn btn--accent" href="${r}contacto.html">Solicitar cotización ${icon('arrow')}</a>
       <a class="btn btn--ghost-light" href="${site.whatsapp}" target="_blank" rel="noopener noreferrer">${icon('whatsapp')} WhatsApp directo</a>
     </div>
   </div>
@@ -540,7 +551,674 @@ const relatedGrid = (slugs, r) => {
 /* ================================================================== */
 /* PÁGINA DE DETALLE (producto / servicio)                             */
 /* ================================================================== */
+/* ================================================================== */
+/* PRODUCTOS: LISTADO POR CATEGORÍAS Y FICHA TÉCNICA                   */
+/* ================================================================== */
+const categoryOf = (slug) => productCategories.find((c) => c.slugs.includes(slug));
+
+const productCard = (p, r, i) => {
+  const count = (p.models || []).length;
+  return `<article class="product-card reveal" style="--d:${i * 60}ms">
+        <a class="product-card__media" href="${r}productos/${p.slug}.html" tabindex="-1" aria-label="Ver modelos de ${esc(p.title)}">
+          <img src="${r}${p.models && /\.jpe?g$/.test(p.models[0].image) ? p.models[0].image : p.image}" alt="${esc(p.title)}" width="800" height="600" loading="lazy" decoding="async">
+        </a>
+        <div class="product-card__body">
+          <h3 class="product-card__title"><a href="${r}productos/${p.slug}.html">${esc(p.title)}</a></h3>
+          ${p.abb ? '<span class="abb-badge">Distribuidor oficial ABB</span>' : ''}
+          <p class="product-card__tagline">${esc(p.tagline)}</p>
+          <dl class="product-card__specs">
+            ${p.specs
+              .slice(0, 3)
+              .map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`)
+              .join('\n            ')}
+          </dl>
+          <a class="btn btn--outline btn--sm product-card__btn" href="${r}productos/${p.slug}.html">${count ? `Ver ${count} modelos` : 'Ver producto'} ${icon('arrow')}</a>
+        </div>
+      </article>`;
+};
+
+function productsIndexPage() {
+  const r = '../';
+  const body = `${breadcrumbNav([
+    { name: 'Inicio', href: `${r}index.html` },
+    { name: 'Productos', href: `${r}productos/index.html` },
+  ])}
+
+  <section class="page-hero page-hero--slim">
+    <div class="container">
+      <p class="eyebrow">Productos</p>
+      <h1 class="page-hero__title">Productos de media tensión, protección y factor de potencia</h1>
+      <p class="page-hero__lead">Celdas de media tensión, relés de protección ABB, transformadores de medida, tableros y bancos de condensadores. Elija una línea para ver sus modelos y descargar la ficha técnica.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      ${sectionTitle('Catálogo', 'Nuestras líneas de productos', '')}
+      <div class="product-grid">
+        ${productCategories
+          .map((cat) => products.find((p) => p.slug === cat.slugs[0]))
+          .filter(Boolean)
+          .map((p, i) => productCard(p, r, i))
+          .join('\n        ')}
+      </div>
+    </div>
+  </section>
+
+  ${ctaBand(r)}`;
+
+  return layout({
+    root: r,
+    title: 'Productos',
+    description:
+      'Catálogo de productos Senergy: celdas UniSec ABB, relés de protección ABB, bancos de condensadores, tableros eléctricos y transformadores de medida.',
+    canonical: 'productos/index.html',
+    active: 'productos',
+    breadcrumbs: [
+      { name: 'Inicio', href: 'index.html' },
+      { name: 'Productos', href: 'productos/index.html' },
+    ],
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: 'Productos',
+        itemListElement: products.map((p, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: p.title,
+          url: `${site.domain}productos/${p.slug}.html`,
+        })),
+      },
+    ],
+    body,
+  });
+}
+
+/* --- Modelos ------------------------------------------------------- */
+const isPhoto = (src) => /\.jpe?g$/i.test(src || '');
+const datasheetHref = (m) => m.datasheet || `fichas/${m.slug}.pdf`;
+const quoteLink = (m) =>
+  `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(
+    `Hola Senergy, quisiera cotizar: ${m.code} (${m.subtitle}).`
+  )}`;
+
+const modelCard = (m, r, i) => `<article class="model-card reveal" style="--d:${i * 60}ms">
+        <a class="model-card__media${isPhoto(m.image) ? '' : ' model-card__media--cover'}" href="${r}productos/${m.slug}.html" tabindex="-1" aria-hidden="true">
+          <img src="${r}${m.image}" alt="" width="800" height="600" loading="lazy" decoding="async">
+          ${m.brand ? `<span class="model-card__brand">${esc(m.brand)}</span>` : ''}
+        </a>
+        <div class="model-card__body">
+          <h3 class="model-card__title"><a href="${r}productos/${m.slug}.html">${esc(m.code)}</a></h3>
+          <p class="model-card__subtitle">${esc(m.subtitle)}</p>
+          ${
+            m.specs && m.specs.length
+              ? `<dl class="model-card__specs">
+            ${m.specs
+              .filter(([k]) => !/^(Fabricante|Familia|Serie|Norma)/.test(k))
+              .slice(0, 2)
+              .map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`)
+              .join('\n            ')}
+          </dl>`
+              : ''
+          }
+          <div class="model-card__actions">
+            <a class="btn btn--navy btn--sm" href="${r}productos/${m.slug}.html">Ver ficha técnica ${icon('arrow')}</a>
+            <a class="model-card__wa" href="${quoteLink(m)}" target="_blank" rel="noopener noreferrer" aria-label="Cotizar ${esc(m.code)} por WhatsApp">${icon('whatsapp')}</a>
+          </div>
+        </div>
+      </article>`;
+
+function productCatalogPage(item) {
+  const r = '../';
+  const category = categoryOf(item.slug);
+  const body = `${breadcrumbNav([
+    { name: 'Inicio', href: `${r}index.html` },
+    { name: 'Productos', href: `${r}productos/index.html` },
+    { name: item.title, href: `${r}productos/${item.slug}.html` },
+  ])}
+
+  <section class="page-hero page-hero--slim">
+    <div class="container">
+      <p class="eyebrow">${esc(category ? category.title : 'Producto')}</p>
+      <h1 class="page-hero__title">${esc(item.title)}</h1>
+      <p class="page-hero__lead">${esc(item.lead)}</p>
+      ${
+        item.abb
+          ? `<div class="abb-callout"><span>${icon('shield')} Distribuidor oficial / canal de venta ABB</span><span>${icon('check')} Soporte postventa</span></div>`
+          : ''
+      }
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      ${sectionTitle(
+        'Productos',
+        `${item.models.length} productos disponibles`,
+        'Elija el modelo para ver sus especificaciones, descargar la ficha técnica o cotizarlo por WhatsApp.'
+      )}
+      <div class="model-grid">
+        ${item.models.map((m, i) => modelCard(m, r, i)).join('\n        ')}
+      </div>
+      ${item.modelsNote ? `<p class="model-grid__note">${icon('file')} ${esc(item.modelsNote)}</p>` : ''}
+    </div>
+  </section>
+
+  ${
+    item.highlights
+      ? `<section class="section section--alt">
+    <div class="container">
+      ${sectionTitle('Puntos clave', 'Lo que hace la diferencia', '')}
+      <ul class="highlight-grid">
+        ${highlightGrid(item.highlights)}
+      </ul>
+    </div>
+  </section>`
+      : ''
+  }
+
+  ${
+    item.faqs
+      ? `<section class="section" id="faq">
+    <div class="container container--narrow">
+      ${sectionTitle('Preguntas frecuentes', 'Resolvemos sus dudas', '')}
+      <div class="faq-list">
+        ${faqList(item.faqs)}
+      </div>
+    </div>
+  </section>`
+      : ''
+  }
+
+  ${ctaBand(r)}`;
+
+  return layout({
+    root: r,
+    title: item.title,
+    description: item.metaDescription,
+    canonical: `productos/${item.slug}.html`,
+    active: 'productos',
+    activeSlug: item.slug,
+    breadcrumbs: [
+      { name: 'Inicio', href: 'index.html' },
+      { name: 'Productos', href: 'productos/index.html' },
+      { name: item.title, href: `productos/${item.slug}.html` },
+    ],
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: item.title,
+        itemListElement: item.models.map((m, i) => ({
+          '@type': 'ListItem',
+          position: i + 1,
+          name: m.code,
+          url: `${site.domain}productos/${m.slug}.html`,
+        })),
+      },
+    ],
+    body,
+  });
+}
+
+const dataTable = (t) => `<div class="data-table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>${t.headers.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr>
+    </thead>
+    <tbody>
+      ${t.rows
+        .map(
+          (row) =>
+            `<tr>${row.map((c, i) => (i === 0 ? `<th scope="row">${esc(c)}</th>` : `<td>${esc(c)}</td>`)).join('')}</tr>`
+        )
+        .join('\n      ')}
+    </tbody>
+  </table>
+</div>`;
+
+const accordion = (title, inner, open = false) => `<details class="model-acc"${open ? ' open' : ''}>
+        <summary class="model-acc__head"><span>${esc(title)}</span>${icon('chevron', 'model-acc__icon')}</summary>
+        <div class="model-acc__body">
+          ${inner}
+        </div>
+      </details>`;
+
+// Galería "giratoria": vistas del equipo (frontal → lateral → posterior → lateral opuesta…)
+// y, al final, el video. Un clic en la imagen pasa a la siguiente vista.
+function spinGallery(m, r) {
+  const views = m.gallery;
+  const total = views.length + (m.video ? 1 : 0);
+  const playIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>`;
+  const slides = views
+    .map(
+      (v, i) => `<img class="spin-gallery__slide${i === 0 ? ' is-active' : ''}" data-spin-slide src="${r}${v.src}" alt="${esc(m.code)}: ${esc(v.label.toLowerCase())}" data-label="${esc(v.label)}" width="960" height="1200" decoding="async"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy"'}>`
+    )
+    .join('\n          ');
+  const video = m.video
+    ? `<div class="spin-gallery__slide spin-gallery__video" data-spin-slide data-label="Video del equipo">
+            <video controls playsinline muted preload="none" poster="${r}${m.video.poster}">
+              <source src="${r}${m.video.src}" type="video/mp4">
+            </video>
+          </div>`
+    : '';
+  const thumbs = views
+    .map(
+      (v, i) => `<li><button type="button" class="spin-gallery__thumb${i === 0 ? ' is-active' : ''}" data-spin-thumb="${i}" aria-label="${esc(v.label)}"${i === 0 ? ' aria-current="true"' : ''}><img src="${r}${v.src}" alt="" width="96" height="120" loading="lazy" decoding="async"></button></li>`
+    )
+    .join('\n          ');
+  const videoThumb = m.video
+    ? `<li><button type="button" class="spin-gallery__thumb spin-gallery__thumb--video" data-spin-thumb="${views.length}" aria-label="Ver video del equipo"><img src="${r}${m.video.poster}" alt="" width="96" height="120" loading="lazy" decoding="async"><span>${playIcon}</span></button></li>`
+    : '';
+  return `<div class="spin-gallery" data-spin-gallery style="--spin-aspect: ${m.galleryAspect || '4 / 5'}">
+        <div class="spin-gallery__stage" data-spin-stage>
+          ${slides}
+          ${video}
+          <button type="button" class="spin-gallery__nav spin-gallery__nav--prev" data-spin-prev aria-label="Vista anterior">${icon('chevron')}</button>
+          <button type="button" class="spin-gallery__nav spin-gallery__nav--next" data-spin-next aria-label="Vista siguiente">${icon('chevron')}</button>
+          <p class="spin-gallery__label"><span data-spin-label>${esc(views[0].label)}</span> <span class="spin-gallery__count" data-spin-count>1 / ${total}</span></p>
+          <p class="spin-gallery__hint" data-spin-hint data-touch="${esc((m.galleryHint || 'Haga clic en la foto para girar el equipo').replace(/^Haga clic en/, 'Toque'))}">${icon('refresh')} ${esc(m.galleryHint || 'Haga clic en la foto para girar el equipo')}</p>
+        </div>
+        <ul class="spin-gallery__thumbs">
+          ${thumbs}
+          ${videoThumb}
+        </ul>
+      </div>`;
+}
+
+function modelSheetPage(m, parent) {
+  const r = '../';
+  const siblings = parent.models.filter((x) => x.slug !== m.slug);
+  const specRows = (m.specs || [])
+    .map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`)
+    .join('\n            ');
+
+  const detailsHtml = `<p>${esc(m.description)}</p>
+          ${(m.details || []).map((d) => `<p>${esc(d)}</p>`).join('\n          ')}
+          ${
+            m.features && m.features.length
+              ? `<h3 class="model-acc__sub">Características</h3>
+          <ul class="check-list">
+            ${m.features.map((f) => `<li>${icon('check')}<span>${esc(f)}</span></li>`).join('\n            ')}
+          </ul>`
+              : ''
+          }`;
+
+  const specsHtml = `${
+    specRows
+      ? `<div class="data-table-wrap"><table class="spec-table">
+            ${specRows}
+          </table></div>`
+      : ''
+  }
+          ${m.dimensions ? `<h3 class="model-acc__sub">Dimensiones y peso</h3>\n          ${dataTable(m.dimensions)}` : ''}
+          ${m.electrical ? `<h3 class="model-acc__sub">Valores eléctricos</h3>\n          ${dataTable(m.electrical)}` : ''}
+          ${
+            m.notes && m.notes.length
+              ? `<ul class="data-notes">
+            ${m.notes.map((n) => `<li>${esc(n)}</li>`).join('\n            ')}
+          </ul>`
+              : ''
+          }
+          ${parent.modelsNote ? `<p class="model-acc__note">${esc(parent.modelsNote)}</p>` : ''}`;
+
+  const body = `${breadcrumbNav([
+    { name: 'Inicio', href: `${r}index.html` },
+    { name: 'Productos', href: `${r}productos/index.html` },
+    { name: parent.title, href: `${r}productos/${parent.slug}.html` },
+    { name: m.code, href: `${r}productos/${m.slug}.html` },
+  ])}
+
+  <section class="model-page">
+    <div class="container model-page__inner">
+      ${
+        m.gallery && m.gallery.length
+          ? spinGallery(m, r)
+          : `<figure class="model-gallery${isPhoto(m.image) ? '' : ' model-gallery--cover'}">
+        <img src="${r}${m.image}" alt="${esc(m.code)}: ${esc(m.subtitle)}" width="800" height="600" decoding="async">
+        <figcaption>Imagen referencial</figcaption>
+      </figure>`
+      }
+
+      <div class="model-info">
+        <p class="model-info__brand">${esc(m.brand || 'Senergy')}</p>
+        <h1 class="model-info__title">${esc(m.code)}</h1>
+        <p class="model-info__subtitle">${esc(m.subtitle)}</p>
+        <ul class="model-info__meta">
+          <li><span>Línea</span> <a href="${r}productos/${parent.slug}.html">${esc(parent.title)}</a></li>
+          ${(m.specs || [])
+            .filter(([k]) => /^(Serie|Familia|Tensión|Potencia|Tipo)/.test(k))
+            .slice(0, 2)
+            .map(([k, v]) => `<li><span>${esc(k)}</span> ${esc(v)}</li>`)
+            .join('\n          ')}
+        </ul>
+        <p class="model-info__desc">${esc(m.description)}</p>
+
+        <div class="model-info__actions">
+          <a class="btn btn--navy btn--lg" ${/^https?:/.test(datasheetHref(m)) ? `href="${esc(datasheetHref(m))}" target="_blank" rel="noopener"` : `href="${r}${datasheetHref(m)}" download`}>${icon('download')} Descargar ficha técnica</a>
+          <a class="btn btn--whatsapp btn--lg" href="${quoteLink(m)}" target="_blank" rel="noopener noreferrer">${icon('whatsapp')} Cotizar por WhatsApp</a>
+        </div>
+
+        <ul class="model-info__trust">
+          <li>${icon('shield')} Asesoría técnica</li>
+          <li>${icon('wrench')} Instalación y pruebas</li>
+          <li>${icon('users')} Soporte postventa</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section model-tabs">
+    <div class="container container--narrow">
+      ${accordion('Detalles', detailsHtml, true)}
+      ${accordion('Especificaciones', specsHtml, true)}
+    </div>
+  </section>
+
+  ${
+    siblings.length
+      ? `<section class="section section--alt">
+    <div class="container">
+      ${sectionTitle(parent.title, 'Otros modelos de esta línea', '')}
+      <div class="model-grid">
+        ${siblings.map((s, i) => modelCard(s, r, i)).join('\n        ')}
+      </div>
+    </div>
+  </section>`
+      : ''
+  }
+
+  ${ctaBand(r)}`;
+
+  return layout({
+    root: r,
+    title: `${m.code} — ${m.subtitle}`,
+    description: `${m.code}: ${m.subtitle}. ${m.description}`.slice(0, 300),
+    canonical: `productos/${m.slug}.html`,
+    active: 'productos',
+    activeSlug: parent.slug,
+    breadcrumbs: [
+      { name: 'Inicio', href: 'index.html' },
+      { name: 'Productos', href: 'productos/index.html' },
+      { name: parent.title, href: `productos/${parent.slug}.html` },
+      { name: m.code, href: `productos/${m.slug}.html` },
+    ],
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: m.code,
+        description: m.subtitle,
+        image: `${site.domain}${m.image}`,
+        url: `${site.domain}productos/${m.slug}.html`,
+        brand: { '@type': 'Brand', name: m.brand || 'Senergy' },
+        provider: { '@id': `${site.domain}#organization` },
+        areaServed: { '@type': 'Country', name: 'Perú' },
+        additionalProperty: (m.specs || []).map(([k, v]) => ({ '@type': 'PropertyValue', name: k, value: v })),
+      },
+    ],
+    body,
+    bodyClass: 'page-detail',
+  });
+}
+
+// Páginas de modelo + ficha técnica PDF de cada modelo (archivos estáticos).
+const productModelFiles = () =>
+  products.flatMap((p) =>
+    (p.models || []).flatMap((m) => {
+      const out = [write(`productos/${m.slug}.html`, modelSheetPage(m, p))];
+      if (!m.datasheet) {
+        const pdf = datasheetPdf({
+          model: { ...m, note: p.modelsNote },
+          category: p.title,
+          site,
+          rootDir: root,
+          logoPath: path.join(__dirname, 'assets', 'logo-ficha.jpg'),
+        });
+        const rel = `fichas/${m.slug}.pdf`;
+        fs.mkdirSync(path.join(root, 'fichas'), { recursive: true });
+        fs.writeFileSync(path.join(root, rel), pdf);
+        out.push(rel);
+      }
+      return out;
+    })
+  );
+
+function productSheetPage(item) {
+  if (item.models) return productCatalogPage(item);
+  const r = '../';
+  const category = categoryOf(item.slug);
+
+  const jsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: item.title,
+      description: item.metaDescription,
+      image: `${site.domain}${item.image}`,
+      url: `${site.domain}productos/${item.slug}.html`,
+      brand: { '@type': 'Brand', name: 'Senergy / ABB' },
+      provider: { '@id': `${site.domain}#organization` },
+      areaServed: { '@type': 'Country', name: 'Perú' },
+      additionalProperty: item.specs.map(([k, v]) => ({
+        '@type': 'PropertyValue',
+        name: k,
+        value: v,
+      })),
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: item.faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    },
+  ];
+
+  const body = `${breadcrumbNav([
+    { name: 'Inicio', href: `${r}index.html` },
+    { name: 'Productos', href: `${r}productos/index.html` },
+    { name: item.title, href: `${r}productos/${item.slug}.html` },
+  ])}
+
+  <section class="product-sheet">
+    <div class="container product-sheet__inner">
+      <figure class="product-sheet__media">
+        <img src="${r}${item.image}" alt="${esc(item.title)}" width="800" height="600" decoding="async">
+      </figure>
+      <div class="product-sheet__info">
+        ${category ? `<span class="badge">${esc(category.title)}</span>` : ''}
+        <h1 class="product-sheet__title">${esc(item.title)}</h1>
+        <p class="product-sheet__tagline">${esc(item.tagline)}</p>
+        <p class="product-sheet__lead">${esc(item.lead)}</p>
+        ${
+          item.abb
+            ? `<div class="abb-callout"><span>${icon('shield')} Distribuidor oficial / canal de venta ABB</span><span>${icon('check')} Soporte postventa</span></div>`
+            : ''
+        }
+        <div class="product-sheet__actions">
+          <a class="btn btn--outline" href="${site.whatsapp}" target="_blank" rel="noopener noreferrer">${icon('whatsapp')} Consultar por WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt">
+    <div class="container">
+      <div class="section-title">
+        <p class="section-title__label">Planos y diagramas</p>
+        <h2 class="section-title__text">Documentación técnica</h2>
+      </div>
+      <div class="plano-box reveal">
+        ${icon('grid')}
+        <strong>Plano o diagrama unifilar</strong>
+        <span>Por confirmar: aquí se publicará el plano técnico del equipo.</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container product-sheet__grid">
+      <aside class="panel product-spec reveal">
+        <h2 class="panel__title">Ficha técnica</h2>
+        ${specTable(item.specs.slice(0, 6))}
+        </aside>
+      <div class="product-sheet__details">
+        ${item.sections
+          .map(
+            (s, idx) => `<article class="prose reveal" style="--d:${idx * 60}ms">
+          <h2>${esc(s.title)}</h2>
+          ${s.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('\n          ')}
+          ${
+            s.list
+              ? `<ul class="check-list">
+            ${s.list.map((l) => `<li>${icon('check')}<span>${esc(l)}</span></li>`).join('\n            ')}
+          </ul>`
+              : ''
+          }
+        </article>`
+          )
+          .join('\n        ')}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt">
+    <div class="container">
+      ${sectionTitle('Puntos clave', 'Lo que hace la diferencia', '')}
+      <ul class="highlight-grid">
+        ${highlightGrid(item.highlights)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="container container--narrow">
+      ${sectionTitle('Preguntas frecuentes', 'Resolvemos sus dudas', '')}
+      <div class="faq-list">
+        ${faqList(item.faqs)}
+      </div>
+    </div>
+  </section>
+
+  ${relatedGrid(item.related, r)}
+  ${ctaBand(r)}`;
+
+  return layout({
+    root: r,
+    title: item.title,
+    description: item.metaDescription,
+    canonical: `productos/${item.slug}.html`,
+    active: 'productos',
+    activeSlug: item.slug,
+    breadcrumbs: [
+      { name: 'Inicio', href: 'index.html' },
+      { name: 'Productos', href: 'productos/index.html' },
+      { name: item.title, href: `productos/${item.slug}.html` },
+    ],
+    jsonLd,
+    body,
+    bodyClass: 'page-detail',
+  });
+}
+
+/* Video introductorio en la galería del servicio (reemplaza la 3.ª imagen).
+   Si el archivo de video aún no existe, se muestra un espacio reservado con la
+   foto de fondo. Al copiar el .mp4 (y su .vtt de subtítulos) y volver a generar,
+   aparece el reproductor. */
+function serviceVideo(item, posterSrc, r) {
+  const v = item.video;
+  const poster = `${r}${v.poster || posterSrc}`;
+  const label = esc(v.title || `Video: ${item.title}`);
+  if (!fs.existsSync(path.join(root, v.src))) {
+    return `<figure class="service-gallery__item service-video service-video--pending" aria-label="${label} (próximamente)">
+          <img src="${poster}" alt="" width="800" height="600" loading="lazy" decoding="async">
+          <figcaption class="service-video__soon">
+            <span class="service-video__play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+            <span>Video introductorio<br><small>Próximamente</small></span>
+          </figcaption>
+        </figure>`;
+  }
+  const hasCaptions = v.captions && fs.existsSync(path.join(root, v.captions));
+  return `<figure class="service-gallery__item service-video">
+          <video controls preload="metadata" playsinline poster="${poster}" aria-label="${label}">
+            <source src="${r}${v.src}" type="video/mp4">
+            ${hasCaptions ? `<track kind="subtitles" src="${r}${v.captions}" srclang="es" label="Español" default>` : ''}
+            Su navegador no puede reproducir este video.
+          </video>
+        </figure>`;
+}
+
+function serviceSimplePage(item) {
+  const r = '../';
+  const body = `<section class="service-page">
+    <div class="container">
+      <h1 class="service-page__title">${esc(item.title)}</h1>
+      <p class="service-bio">${esc(item.bio)}</p>
+      ${
+        item.blocks && item.blocks.length
+          ? `<div class="service-blocks">
+        ${item.blocks
+          .map(
+            (bl) => `<div class="service-block">
+          <h2 class="service-block__title">${esc(bl.title)}</h2>
+          <ul class="check-list">
+            ${bl.list.map((l) => `<li>${icon('check')}<span>${esc(l)}</span></li>`).join('\n            ')}
+          </ul>
+        </div>`
+          )
+          .join('\n        ')}
+      </div>`
+          : ''
+      }
+      <div class="service-gallery${item.gallery.length === 1 ? ' service-gallery--single' : ''}">
+        ${item.gallery
+          .map((src, i) =>
+            item.video && i === 2
+              ? serviceVideo(item, src, r)
+              : `<figure class="service-gallery__item">
+          <img src="${r}${src}" alt="${esc(item.title)}, foto ${i + 1}" width="800" height="600" loading="lazy" decoding="async">
+        </figure>`
+          )
+          .join('\n        ')}
+      </div>
+    </div>
+  </section>`;
+
+  return layout({
+    root: r,
+    title: item.title,
+    description: item.metaDescription,
+    canonical: `servicios/${item.slug}.html`,
+    active: 'servicios',
+    activeSlug: item.slug,
+    breadcrumbs: [
+      { name: 'Inicio', href: 'index.html' },
+      { name: 'Servicios', href: 'servicios/index.html' },
+      { name: item.title, href: `servicios/${item.slug}.html` },
+    ],
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Service',
+        name: item.title,
+        description: item.metaDescription,
+        url: `${site.domain}servicios/${item.slug}.html`,
+        provider: { '@id': `${site.domain}#organization` },
+        areaServed: { '@type': 'Country', name: 'Perú' },
+      },
+    ],
+    body,
+    bodyClass: 'page-detail',
+  });
+}
+
 function detailPage(item, kind) {
+  if (kind === 'productos') return productSheetPage(item);
+  if (kind === 'servicios') return serviceSimplePage(item);
   const r = '../';
   const isProduct = kind === 'productos';
   const parentHref = isProduct ? 'productos/index.html' : 'servicios/index.html';
@@ -585,7 +1263,6 @@ function detailPage(item, kind) {
         <h1 class="page-hero__title">${esc(item.title)}</h1>
         <p class="page-hero__lead">${esc(item.lead)}</p>
         <div class="page-hero__actions">
-          <a class="btn btn--accent" href="${r}contacto.html">Solicitar cotización ${icon('arrow')}</a>
           <a class="btn btn--ghost" href="${site.whatsapp}" target="_blank" rel="noopener noreferrer">${icon('whatsapp')} Consultar por WhatsApp</a>
         </div>
         <ul class="page-hero__badges">
@@ -599,6 +1276,25 @@ function detailPage(item, kind) {
       </figure>
     </div>
   </section>
+
+  ${
+    item.gallery
+      ? `<section class="section section--alt">
+    <div class="container">
+      <p class="service-bio reveal">${esc(item.bio)}</p>
+      <div class="service-gallery">
+        ${item.gallery
+          .map(
+            (src, i) => `<figure class="service-gallery__item reveal" style="--d:${i * 80}ms">
+          <img src="${r}${src}" alt="${esc(item.title)}, foto ${i + 1}" width="800" height="600" loading="lazy" decoding="async">
+        </figure>`
+          )
+          .join('\n        ')}
+      </div>
+    </div>
+  </section>`
+      : ''
+  }
 
   <section class="section">
     <div class="container">
@@ -636,7 +1332,6 @@ function detailPage(item, kind) {
         <div class="panel panel--accent reveal">
           <h2 class="panel__title">¿Necesita este ${isProduct ? 'producto' : 'servicio'}?</h2>
           <p class="panel__text">Nuestro equipo técnico le orienta sobre la mejor configuración para su instalación.</p>
-          <a class="btn btn--accent btn--block" href="${r}contacto.html">Hablar con un especialista ${icon('arrow')}</a>
           <a class="btn btn--outline btn--block" href="tel:${site.phoneHref}">${icon('phone')} ${site.phone}</a>
         </div>
       </aside>
@@ -676,7 +1371,49 @@ function detailPage(item, kind) {
 /* ================================================================== */
 /* ÍNDICES DE PRODUCTOS / SERVICIOS                                    */
 /* ================================================================== */
+/* ------------------------------------------------------------------ */
+/* Páginas de Productos / Servicios: solo el carrusel                   */
+/* El carrusel se toma de index.html para que ambos sean siempre iguales. */
+/* ------------------------------------------------------------------ */
+function homeCarousel(sectionId) {
+  const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const start = home.indexOf(`id="${sectionId}"`);
+  if (start < 0) throw new Error(`No se encontró la sección #${sectionId} en index.html`);
+  const open = home.indexOf('<div class="carousel"', start);
+  const end = home.indexOf('</section>', start);
+  const block = home.slice(open, home.lastIndexOf('</div>', home.lastIndexOf('</div>', end) - 1));
+  // Rutas relativas a la raíz -> relativas a /productos o /servicios
+  return block.replace(/(href|src)="(?!https?:|#|\.\.\/|mailto:|tel:)([^"]+)"/g, '$1="../$2"');
+}
+
+function carouselPage(kind) {
+  const r = '../';
+  const isProduct = kind === 'productos';
+  const name = isProduct ? 'Productos' : 'Servicios';
+  const body = `<section class="section carousel-page">
+    <div class="container">
+      ${homeCarousel(isProduct ? 'productos' : 'servicios')}
+    </div>
+  </section>`;
+
+  return layout({
+    root: r,
+    title: name,
+    description: isProduct
+      ? 'Productos Senergy: celdas UniSec ABB, relés de protección ABB, bancos de condensadores, tableros eléctricos y transformadores de medida.'
+      : 'Servicios Senergy: proyectos en media y baja tensión, mantenimiento de subestaciones, pruebas eléctricas, esquemas de rechazo de carga, calidad de energía y asesoría en mercados eléctricos.',
+    canonical: `${kind}/index.html`,
+    active: kind,
+    breadcrumbs: [
+      { name: 'Inicio', href: 'index.html' },
+      { name, href: `${kind}/index.html` },
+    ],
+    body,
+  });
+}
+
 function indexListPage(kind) {
+  return carouselPage(kind);
   const r = '../';
   const isProduct = kind === 'productos';
   const items = isProduct ? products : services;
@@ -688,7 +1425,7 @@ function indexListPage(kind) {
     ? 'Celdas de media tensión, relés de protección ABB, transformadores, tableros y bancos de condensadores. Suministro con ingeniería, instalación y puesta en servicio.'
     : 'Desde la ingeniería de proyectos hasta el cumplimiento normativo OSINERGMIN. Un equipo multidisciplinario al servicio de su continuidad operativa.';
   const desc = isProduct
-    ? 'Catálogo de productos Senergy: celdas UniSec ABB, celdas VOLTSEC 24 kV, relés de protección, bancos de condensadores, transformadores y tableros eléctricos.'
+    ? 'Catálogo de productos Senergy: celdas de media tensión ABB UniSec, relés de protección ABB, bancos de condensadores, tableros eléctricos y transformadores de medida.'
     : 'Catálogo de servicios Senergy: proyectos en media y baja tensión, mantenimiento de subestaciones, pruebas eléctricas, normativas OSINERGMIN y asesoría en mercados eléctricos.';
 
   const body = `${breadcrumbNav([
@@ -794,8 +1531,7 @@ function nosotrosPage() {
         <div class="panel panel--accent reveal">
           <h2 class="panel__title">Nuestra meta</h2>
           <p class="panel__text">Proporcionar un servicio de calidad en proyectos de gestión, comercial y técnico, enfocado a las necesidades de clientes comerciales e industriales.</p>
-          <a class="btn btn--accent btn--block" href="contacto.html">Trabajar con nosotros ${icon('arrow')}</a>
-        </div>
+          </div>
       </aside>
     </div>
   </section>
@@ -1004,7 +1740,7 @@ function contactoPage() {
     root: r,
     title: 'Contacto',
     description:
-      'Contacte a Senergy Servicios en Energía: cotizaciones, asesoría técnica y soporte en todo el Perú. Teléfono +51 915-213-302, ventas@senergyperu.com.',
+      'Contacte a Senergy Servicios en Energía: cotizaciones, asesoría técnica y soporte en todo el Perú. Teléfono +51 972 431 214, ventas@senergyperu.com.',
     canonical: 'contacto.html',
     active: 'contacto',
     breadcrumbs: [
@@ -1034,65 +1770,12 @@ const fmtDate = (iso) =>
   });
 
 function blogPage() {
+  // El blog muestra un solo artículo directamente en blog.html.
   const r = '';
+  const post = blogPosts[0];
   const body = `${breadcrumbNav([
     { name: 'Inicio', href: 'index.html' },
     { name: 'Blog', href: 'blog.html' },
-  ])}
-
-  <section class="page-hero page-hero--slim">
-    <div class="container">
-      <p class="eyebrow">Blog</p>
-      <h1 class="page-hero__title">Conocimiento que se aplica en campo</h1>
-      <p class="page-hero__lead">Artículos sobre gestión energética, mantenimiento, normativa y mercado eléctrico, escritos por nuestro equipo técnico.</p>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="container">
-      <div class="post-grid">
-        ${blogPosts
-          .map(
-            (b, i) => `<article class="post-card reveal" style="--d:${i * 60}ms">
-          <a class="post-card__media" href="blog/${b.slug}.html" tabindex="-1" aria-label="Leer el artículo: ${esc(b.title)}">
-            <img src="${b.image}" alt="${esc(b.title)}" width="800" height="600" loading="lazy" decoding="async">
-          </a>
-          <div class="post-card__body">
-            <p class="post-card__meta"><span class="badge">${esc(b.category)}</span><span>${fmtDate(b.date)}</span><span>·</span><span>${esc(b.readTime)} de lectura</span></p>
-            <h2 class="post-card__title"><a href="blog/${b.slug}.html">${esc(b.title)}</a></h2>
-            <p class="post-card__text">${esc(b.excerpt)}</p>
-            <span class="link-arrow">Leer artículo ${icon('arrow')}</span>
-          </div>
-        </article>`
-          )
-          .join('\n        ')}
-      </div>
-    </div>
-  </section>
-
-  ${ctaBand(r)}`;
-
-  return layout({
-    root: r,
-    title: 'Blog',
-    description:
-      'Artículos de Senergy sobre gestión energética, mantenimiento de subestaciones, pruebas eléctricas, normativa OSINERGMIN y mercados eléctricos en Perú.',
-    canonical: 'blog.html',
-    active: 'blog',
-    breadcrumbs: [
-      { name: 'Inicio', href: 'index.html' },
-      { name: 'Blog', href: 'blog.html' },
-    ],
-    body,
-  });
-}
-
-function blogPostPage(post) {
-  const r = '../';
-  const body = `${breadcrumbNav([
-    { name: 'Inicio', href: `${r}index.html` },
-    { name: 'Blog', href: `${r}blog.html` },
-    { name: post.title, href: `${r}blog/${post.slug}.html` },
   ])}
 
   <article class="article">
@@ -1103,7 +1786,7 @@ function blogPostPage(post) {
         <p class="article__lead">${esc(post.excerpt)}</p>
       </div>
       <figure class="container">
-        <img src="${r}${post.image}" alt="${esc(post.title)}" width="800" height="600" decoding="async">
+        <img src="${r}${post.image}" alt="${esc(post.imageAlt || post.title)}" width="1280" height="960" decoding="async">
       </figure>
     </header>
 
@@ -1123,28 +1806,26 @@ function blogPostPage(post) {
       </section>`
         )
         .join('\n      ')}
-
-      <div class="article__cta reveal">
-        <h2>¿Quiere aplicar esto en su empresa?</h2>
-        <p>Nuestro equipo puede evaluar su instalación y proponerle un plan concreto.</p>
-        <a class="btn btn--accent" href="${r}contacto.html">Solicitar asesoría ${icon('arrow')}</a>
-      </div>
+      ${
+        post.figure
+          ? `<figure class="article__figure">
+        <img src="${r}${post.figure.src}" alt="${esc(post.figure.alt)}" width="${post.figure.width}" height="${post.figure.height}" loading="lazy" decoding="async">
+        <figcaption>${esc(post.figure.caption)}</figcaption>
+      </figure>`
+          : ''
+      }
     </div>
-  </article>
-
-  ${relatedGrid(['servicios/mantenimiento', 'servicios/pruebas-electricas', 'servicios/asesoramiento'], r)}
-  ${ctaBand(r)}`;
+  </article>`;
 
   return layout({
     root: r,
     title: post.title,
     description: post.excerpt,
-    canonical: `blog/${post.slug}.html`,
+    canonical: 'blog.html',
     active: 'blog',
     breadcrumbs: [
       { name: 'Inicio', href: 'index.html' },
       { name: 'Blog', href: 'blog.html' },
-      { name: post.title, href: `blog/${post.slug}.html` },
     ],
     jsonLd: [
       {
@@ -1158,7 +1839,7 @@ function blogPostPage(post) {
         inLanguage: 'es-PE',
         author: { '@type': 'Organization', name: site.legalName, url: site.domain },
         publisher: { '@id': `${site.domain}#organization` },
-        mainEntityOfPage: `${site.domain}blog/${post.slug}.html`,
+        mainEntityOfPage: `${site.domain}blog.html`,
       },
     ],
     body,
@@ -1191,14 +1872,12 @@ function simplePage({ title, description, canonical, heading, lead, active }) {
 function sitemapXml() {
   const urls = [
     { loc: '', prio: '1.0', freq: 'weekly' },
-    { loc: 'nosotros.html', prio: '0.8', freq: 'monthly' },
-    { loc: 'contacto.html', prio: '0.9', freq: 'monthly' },
     { loc: 'blog.html', prio: '0.8', freq: 'weekly' },
     { loc: 'productos/index.html', prio: '0.9', freq: 'monthly' },
     { loc: 'servicios/index.html', prio: '0.9', freq: 'monthly' },
     ...products.map((p) => ({ loc: `productos/${p.slug}.html`, prio: '0.8', freq: 'monthly' })),
+    ...products.flatMap((p) => (p.models || []).map((m) => ({ loc: `productos/${m.slug}.html`, prio: '0.7', freq: 'monthly' }))),
     ...services.map((s) => ({ loc: `servicios/${s.slug}.html`, prio: '0.8', freq: 'monthly' })),
-    ...blogPosts.map((b) => ({ loc: `blog/${b.slug}.html`, prio: '0.6', freq: 'yearly' })),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -1233,7 +1912,8 @@ const manifestJson = JSON.stringify(
     theme_color: '#0b2341',
     lang: 'es-PE',
     icons: [
-      { src: 'img/logo.png', sizes: 'any', type: 'image/png', purpose: 'any' },
+      { src: 'img/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: 'img/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
     ],
   },
   null,
@@ -1264,7 +1944,7 @@ function indexPage() {
     },
     {
       icon: 'panel',
-      title: 'Celdas UniSec ABB y VOLTSEC 24 kV',
+      title: 'Celdas de media tensión ABB – UniSec',
       text: 'Distribución primaria compacta, segura y lista para crecer con su operación.',
     },
   ];
@@ -1277,7 +1957,6 @@ function indexPage() {
         <h1 class="hero__title">Soluciones integrales en energía para su empresa</h1>
         <p class="hero__lead">Damos continuidad al suministro eléctrico y reducimos sus costos de energía con ingeniería, pruebas, mantenimiento y cumplimiento normativo para Usuarios Libres.</p>
         <div class="hero__actions">
-          <a class="btn btn--accent btn--lg" href="contacto.html">Más información<span class="sr-only"> sobre soluciones de energía de Senergy</span></a>
           <a class="btn btn--outline-navy btn--lg" href="servicios/index.html">Nuestros servicios</a>
         </div>
         <ul class="hero__badges">
@@ -1337,7 +2016,7 @@ function indexPage() {
             <li>${icon('check')}<span>Cobertura nacional con equipos desplazados.</span></li>
             <li>${icon('check')}<span>Procedimientos de trabajo seguro en cada intervención.</span></li>
           </ul>
-          <p><a class="link-arrow" href="nosotros.html">Conocer más sobre nosotros ${icon('arrow')}</a></p>
+          <p><a class="link-arrow" href="#nosotros">Conocer más sobre nosotros ${icon('arrow')}</a></p>
         </article>
       </div>
 
@@ -1345,11 +2024,6 @@ function indexPage() {
         <figure class="panel panel--media reveal">
           <img src="img/nosotros.svg" alt="Equipo técnico de Senergy trabajando en una subestación eléctrica" width="900" height="700" loading="lazy" decoding="async">
         </figure>
-        <div class="panel panel--accent reveal">
-          <h2 class="panel__title">¿No sabe por dónde empezar?</h2>
-          <p class="panel__text">Hacemos un diagnóstico inicial de su instalación y le decimos exactamente qué necesita priorizar.</p>
-          <a class="btn btn--accent btn--block" href="contacto.html">Solicitar diagnóstico ${icon('arrow')}</a>
-        </div>
       </aside>
     </div>
   </section>
@@ -1392,7 +2066,15 @@ function indexPage() {
     <div class="container">
       ${sectionTitle('Productos', 'Equipos que protegen y optimizan su instalación', 'Suministramos e instalamos equipos de media tensión, protección y factor de potencia, con respaldo técnico local.')}
       <div class="icon-box-grid">
-        ${iconBoxGrid(products, r, 'productos', 'icon-box--blue')}
+        ${productCategories
+          .map(
+            (c, i) => `<article class="icon-box icon-box--blue reveal" style="--d:${(i + 1) * 60}ms">
+        <div class="icon-box__icon">${icon(['bolt', 'shield', 'plug', 'panel'][i])}</div>
+        <h3 class="icon-box__title"><a href="${r}productos/${c.slugs[0]}.html">${esc(c.title)}</a></h3>
+        <p class="icon-box__text">${esc(c.lead)}</p>
+      </article>`
+          )
+          .join('\n        ')}
       </div>
     </div>
   </section>
@@ -1490,32 +2172,13 @@ function indexPage() {
     </div>
   </section>
 
-  <section class="section section--alt" id="faq">
-    <div class="container container--narrow">
-      ${sectionTitle('Preguntas frecuentes', 'Resolvemos sus dudas', '', 'center')}
-      <div class="faq-list">
-        ${faqList(faqs)}
-      </div>
-    </div>
-  </section>
-
   ${ctaBand(r)}
 
-  <section class="section" id="contacto">
-    <div class="container">
-      ${sectionTitle('Contacto', 'Escríbanos y conversemos', 'Le responderemos en un plazo máximo de 24 horas hábiles con una propuesta clara y sin compromiso.')}
-      <div class="split">
-        <div class="split__main">
-          ${contactFormHtml()}
-        </div>
-        <aside class="split__aside">
-          ${contactInfoPanel()}
-          <div class="panel panel--accent reveal">
-            <h2 class="panel__title">¿Prefiere hablar ahora?</h2>
-            <p class="panel__text">Escríbanos por WhatsApp y un especialista le atenderá directamente.</p>
-            <a class="btn btn--accent btn--block" href="${site.whatsapp}" target="_blank" rel="noopener noreferrer">${icon('whatsapp')} Abrir WhatsApp</a>
-          </div>
-        </aside>
+  <section class="section section--alt" id="faq">
+    <div class="container container--narrow">
+      ${sectionTitle('Preguntas frecuentes', 'Resolvemos sus dudas', 'Información útil sobre nuestros servicios, cobertura y cómo solicitar una cotización.', 'center')}
+      <div class="faq-list">
+        ${faqList(faqs)}
       </div>
     </div>
   </section>`;
@@ -1554,7 +2217,16 @@ function indexPage() {
 /* ================================================================== */
 const generated = [];
 
-generated.push(write('index.html', indexPage()));
+// `node tools/build.mjs productos` regenera solo el catálogo y las fichas,
+// sin tocar la página principal ni las imágenes de la página.
+if (globalThis.process.argv[2] === 'productos') {
+  products.forEach((p) => generated.push(write(`productos/${p.slug}.html`, detailPage(p, 'productos'))));
+  generated.push(...productModelFiles());
+  generated.push(write('productos/index.html', indexListPage('productos')));
+  console.log(`✔ ${generated.length} páginas de productos generadas`);
+  globalThis.process.exit(0);
+}
+
 
 // --- Assets ---
 products.forEach((p, i) =>
@@ -1567,8 +2239,10 @@ services.forEach((s, i) =>
     write(s.image, placeholder({ label: s.title, icon: s.icon, seed: i + 2 }))
   )
 );
-blogPosts.forEach((b, i) =>
-  generated.push(write(b.image, placeholder({ label: b.category, icon: 'chat', seed: i + 1 })))
+products.forEach((p, i) =>
+  (p.models || [])
+    .filter((m) => m.image.endsWith('.svg') && m.image.includes('/modelos/'))
+    .forEach((m) => generated.push(write(m.image, placeholder({ label: m.code, icon: p.icon, seed: i }))))
 );
 for (let i = 1; i <= 8; i++) {
   generated.push(
@@ -1593,15 +2267,13 @@ generated.push(
 
 // --- Páginas de detalle ---
 products.forEach((p) => generated.push(write(`productos/${p.slug}.html`, detailPage(p, 'productos'))));
+generated.push(...productModelFiles());
 services.forEach((s) => generated.push(write(`servicios/${s.slug}.html`, detailPage(s, 'servicios'))));
 generated.push(write('productos/index.html', indexListPage('productos')));
 generated.push(write('servicios/index.html', indexListPage('servicios')));
 
 // --- Páginas institucionales ---
-generated.push(write('nosotros.html', nosotrosPage()));
-generated.push(write('contacto.html', contactoPage()));
 generated.push(write('blog.html', blogPage()));
-blogPosts.forEach((b) => generated.push(write(`blog/${b.slug}.html`, blogPostPage(b))));
 
 generated.push(
   write(
@@ -1632,6 +2304,19 @@ generated.push(
 );
 
 // --- SEO / PWA ---
+generated.push(
+  write(
+    'en-construccion.html',
+    simplePage({
+      title: 'En construcción',
+      description: 'Esta sección de Senergy se encuentra en preparación. Escríbanos o vuelva al inicio.',
+      canonical: 'en-construccion.html',
+      heading: 'Estamos trabajando en ello',
+      lead: 'Esta sección está en preparación. Mientras tanto puede escribirnos o volver al inicio de Senergy.',
+      active: '',
+    })
+  )
+);
 generated.push(write('sitemap.xml', sitemapXml()));
 generated.push(write('robots.txt', robotsTxt));
 generated.push(write('site.webmanifest', manifestJson));
