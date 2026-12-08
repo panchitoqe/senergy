@@ -103,7 +103,13 @@ export const products = [
         slug: 'unisec-sdc',
         code: 'UNISEC SDC',
         subtitle: 'Celda ABB de línea con interruptor-seccionador, 24 kV, 630/800 A',
-        image: 'img/productos/modelos/unisec-sdc.jpg',
+        image: 'img/productos/modelos/real/unisec-sdc-card.jpg',
+        gallery: [
+          { src: 'img/productos/modelos/real/unisec-sdc.jpg', label: 'Equipo real · Senergy' },
+          { src: 'img/productos/modelos/real/unisec-sdc-ref.jpg', label: 'Imagen referencial ABB' },
+        ],
+        galleryAspect: '4 / 5',
+        galleryHint: 'Haga clic en la foto para ver la imagen oficial de ABB',
         brand: 'ABB',
         datasheet: 'https://search.abb.com/library/Download.aspx?DocumentID=1VFM200003&LanguageCode=es&DocumentPartId=&Action=Launch',
         specs: [
