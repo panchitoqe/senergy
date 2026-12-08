@@ -895,7 +895,7 @@ export const products = [
         specs: [
           ['Fabricante', 'Dalian North Instrument Transformer Group (Dabeihu)'],
           ['Tipo', 'Transformador de corriente tipo soporte, uso interior, resina epoxi'],
-          ['Tensión nominal', '20 kV'],
+          ['Tensión nominal', '24 kV'],
           ['Nivel de aislamiento', '24 / 50 / 125 kV'],
           ['Relación de transformación', '100-200 / 5-5 A (doble relación por toma secundaria)'],
           ['Núcleo de protección (1S)', '100/5 A y 200/5 A · 10 VA · 5P20'],
