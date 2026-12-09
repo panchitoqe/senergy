@@ -186,9 +186,9 @@ export const products = [
         slug: 'unisec-sfc',
         code: 'UNISEC SFC',
         subtitle: 'Celda ABB con seccionador fusible, 24 kV, 630 A, 20 kA',
-        image: 'img/productos/modelos/real/unisec-sfc-card.jpg',
+        image: 'img/productos/modelos/real/unisec-sfc-card-v2.jpg',
         gallery: [
-          { src: 'img/productos/modelos/real/unisec-sfc.jpg', label: 'Equipo real · Senergy' },
+          { src: 'img/productos/modelos/real/unisec-sfc-v2.jpg', label: 'Equipo real · Senergy' },
           { src: 'img/productos/modelos/real/unisec-sfc-ref.jpg', label: 'Imagen referencial ABB' },
         ],
         galleryAspect: '4 / 5',
@@ -228,9 +228,9 @@ export const products = [
         slug: 'unisec-sbc',
         code: 'UNISEC SBC',
         subtitle: 'Celda ABB con interruptor-seccionador 24 kV, 630 A',
-        image: 'img/productos/modelos/real/unisec-sbc-card.jpg',
+        image: 'img/productos/modelos/real/unisec-sbc-card-v2.jpg',
         gallery: [
-          { src: 'img/productos/modelos/real/unisec-sbc.jpg', label: 'Equipo real · Senergy' },
+          { src: 'img/productos/modelos/real/unisec-sbc-v2.jpg', label: 'Equipo real · Senergy' },
           { src: 'img/productos/modelos/real/unisec-sbc-ref.jpg', label: 'Imagen referencial ABB' },
         ],
         galleryAspect: '4 / 5',
