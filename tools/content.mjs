@@ -154,7 +154,13 @@ export const products = [
         slug: 'unisec-drc',
         code: 'UNISEC DRC',
         subtitle: 'Celda ABB con remonte 24 kV, 630 A',
-        image: 'img/productos/modelos/unisec-drc.jpg',
+        image: 'img/productos/modelos/real/unisec-drc-card.jpg',
+        gallery: [
+          { src: 'img/productos/modelos/real/unisec-drc.jpg', label: 'Equipo real · Senergy' },
+          { src: 'img/productos/modelos/real/unisec-drc-ref.jpg', label: 'Imagen referencial ABB' },
+        ],
+        galleryAspect: '4 / 5',
+        galleryHint: 'Haga clic en la foto para ver la imagen oficial de ABB',
         brand: 'ABB',
         datasheet: 'https://search.abb.com/library/Download.aspx?DocumentID=1VFM200003&LanguageCode=es&DocumentPartId=&Action=Launch',
         specs: [
@@ -228,9 +234,9 @@ export const products = [
         slug: 'unisec-sbc',
         code: 'UNISEC SBC',
         subtitle: 'Celda ABB con interruptor-seccionador 24 kV, 630 A',
-        image: 'img/productos/modelos/real/unisec-sbc-card-v2.jpg',
+        image: 'img/productos/modelos/real/unisec-sbc-card-v3.jpg',
         gallery: [
-          { src: 'img/productos/modelos/real/unisec-sbc-v2.jpg', label: 'Equipo real · Senergy' },
+          { src: 'img/productos/modelos/real/unisec-sbc-v3.jpg', label: 'Equipo real · Senergy' },
           { src: 'img/productos/modelos/real/unisec-sbc-ref.jpg', label: 'Imagen referencial ABB' },
         ],
         galleryAspect: '4 / 5',
