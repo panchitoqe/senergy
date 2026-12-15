@@ -4,8 +4,8 @@
   "description": "Soluciones integrales en energía: gestión energética, pruebas eléctricas, mantenimiento de subestaciones, celdas de media tensión y cumplimiento OSINERGMIN para Usuarios Libres en Perú.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0b2341",
-  "theme_color": "#0b2341",
+  "background_color": "#0b1f44",
+  "theme_color": "#0b1f44",
   "lang": "es-PE",
   "icons": [
     {

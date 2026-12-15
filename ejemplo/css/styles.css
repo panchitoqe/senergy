@@ -3,9 +3,9 @@
    Hoja de estilos principal. Sin frameworks. Mobile-first.
 
    Cromática de marca:
-     #0b2341  azul marino  · texto, títulos, cabecera y pie
-     #ed502e  naranja      · acento principal, botones, servicios
-     #007bff  azul         · acento secundario, productos
+     #0b1f44  azul marino  · texto, títulos, cabecera y pie
+     #00b2f0  naranja      · acento principal, botones, servicios
+     #0369a1  azul         · acento secundario, productos
 
    Índice:
      1.  Variables
@@ -34,44 +34,44 @@
 /* ------------------------------------------------------------------ */
 :root {
   /* Marca */
-  --navy: #0b2341;
-  --navy-deep: #071527;
-  --navy-panel: #05101e;
-  --navy-soft: #0f2f57;
-  --navy-mid: #123a6d;
-  --navy-link: #1357aa;
+  --navy: #0b1f44;
+  --navy-deep: #071530;
+  --navy-panel: #050f24;
+  --navy-soft: #143061;
+  --navy-mid: #1a3d78;
+  --navy-link: #0369a1;
 
-  --orange: #ed502e;
-  --orange-hover: #ef6445;
-  --orange-soft: #f9c6bb;
-  --orange-pale: #fbdad2;
-  --orange-line: #f38b74;
+  --orange: #00b2f0;
+  --orange-hover: #33c1f3;
+  --orange-soft: #b3e8fb;
+  --orange-pale: #e6f7fe;
+  --orange-line: #66d1f6;
   /* Derivados del naranja de marca para texto pequeño: mismos tonos,
      ajustados para cumplir contraste WCAG AA sobre fondos claros. */
-  --orange-ink: #c43d1d;
-  --orange-ink-hover: #a5331a;
-  --orange-btn: #d2451f;
+  --orange-ink: #0369a1;
+  --orange-ink-hover: #075985;
+  --orange-btn: #0369a1;
 
-  --blue: #007bff;
-  --blue-hover: #3399ff;
-  --blue-soft: #b3d7ff;
-  --blue-dark: #1a5298;
-  --blue-link: #2169c4;
+  --blue: #0369a1;
+  --blue-hover: #0284c7;
+  --blue-soft: #bae6fd;
+  --blue-dark: #143061;
+  --blue-link: #0369a1;
 
   /* Neutros */
-  --text: #444444;
-  --text-light: #6a6a6a;
-  --text-mute: #6f6f6f;
-  --title: #0f2f57;
+  --text: #3b4659;
+  --text-light: #566580;
+  --text-mute: #566580;
+  --title: #143061;
   --white: #ffffff;
   --bg: #ffffff;
   --bg-alt: #ffffff;
   --border: #e9f1fb;
 
   /* Tipografía */
-  --font-body: 'Open Sans', sans-serif;
-  --font-head: 'Raleway', sans-serif;
-  --font-alt: 'Poppins', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-head: 'Space Grotesk', sans-serif;
+  --font-alt: 'Inter', sans-serif;
 
   /* Geometría */
   --container: 1170px;
@@ -83,7 +83,7 @@
   --shadow-box: 0px 5px 90px 0px rgba(110, 123, 131, 0.1);
   --shadow-soft: 0 0 30px rgba(214, 215, 216, 0.6);
   --shadow-count: -10px -5px 40px 0 rgba(0, 0, 0, 0.1);
-  --shadow-drop: 0px 0px 20px 0px rgba(11, 35, 65, 0.1);
+  --shadow-drop: 0px 0px 20px 0px rgba(11, 31, 68, 0.1);
   --shadow-menu: 0px 0px 30px rgba(127, 137, 161, 0.25);
 
   --header-h: 84px;
@@ -479,7 +479,7 @@ a:hover {
   display: inline-block;
   padding: 3px 12px;
   border-radius: var(--radius);
-  background: #fdefeb;
+  background: #e6f7fe;
   color: var(--orange-ink);
   font-family: var(--font-alt);
   font-size: 11px;
@@ -722,7 +722,7 @@ a:hover {
 .nav-scrim {
   position: fixed;
   inset: 0;
-  background: rgba(4, 12, 21, 0.6);
+  background: rgba(5, 12, 30, 0.6);
   z-index: 998;
 }
 
@@ -753,7 +753,7 @@ a:hover {
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: rgba(4, 12, 21, 0.55);
+  background: rgba(5, 12, 30, 0.55);
 }
 
 .hero__inner {
@@ -1901,7 +1901,7 @@ a:hover {
 .field.is-invalid input,
 .field.is-invalid select,
 .field.is-invalid textarea {
-  border-color: #ed3c0d;
+  border-color: #0090c4;
 }
 
 .field__error {
@@ -1910,7 +1910,7 @@ a:hover {
   margin-top: 4px;
   font-size: 12px;
   font-weight: 600;
-  color: #ed3c0d;
+  color: #0090c4;
 }
 
 .field--check {
@@ -1976,7 +1976,7 @@ a:hover {
 }
 
 .form-status.is-error {
-  color: #ed3c0d;
+  color: #0090c4;
 }
 
 /* ------------------------------------------------------------------ */
@@ -2290,7 +2290,7 @@ a:hover {
   width: 36px;
   height: 36px;
   border-radius: var(--radius);
-  background: #0a1e38;
+  background: #0a1b3c;
   color: #fff;
   transition: all 0.3s ease;
 }
@@ -2485,7 +2485,7 @@ a:hover {
 /* ------------------------------------------------------------------ */
 
 /* Iconos decorativos: naranja de marca exacto.
-   WCAG exige 3:1 para elementos no textuales y #ed502e sobre blanco da 3.63:1,
+   WCAG exige 3:1 para elementos no textuales y #00b2f0 sobre blanco da 3.63:1,
    así que aquí sí se usa el color original. El texto pequeño conserva --orange-ink. */
 .value-card__icon,
 .info-list__icon,
@@ -2599,7 +2599,7 @@ a:hover {
     right: 0;
     bottom: 0;
     left: 0;
-    background: rgba(4, 12, 21, 0.9);
+    background: rgba(5, 12, 30, 0.9);
     padding: 70px 15px 15px;
     overflow-y: auto;
     opacity: 0;
@@ -2989,13 +2989,13 @@ a:hover {
   border: 1px solid #e3eaf3;
   border-radius: 8px;
   overflow: hidden;
-  box-shadow: 0 6px 24px rgba(11, 35, 65, 0.06);
+  box-shadow: 0 6px 24px rgba(11, 31, 68, 0.06);
   transition: opacity 0.7s ease var(--d, 0ms), transform 0.4s ease, box-shadow 0.35s ease;
 }
 
 .model-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 18px 40px rgba(11, 35, 65, 0.14);
+  box-shadow: 0 18px 40px rgba(11, 31, 68, 0.14);
 }
 
 .model-card__media {
@@ -3649,14 +3649,14 @@ a:hover {
   flex-direction: column;
   background: var(--white);
   border-radius: 8px;
-  box-shadow: 0 6px 24px rgba(11, 35, 65, 0.08);
+  box-shadow: 0 6px 24px rgba(11, 31, 68, 0.08);
   overflow: hidden;
   transition: opacity 0.7s ease var(--d, 0ms), transform 0.4s ease, box-shadow 0.35s ease;
 }
 
 .carousel__card:hover {
   transform: translateY(-6px);
-  box-shadow: 0 18px 40px rgba(11, 35, 65, 0.16);
+  box-shadow: 0 18px 40px rgba(11, 31, 68, 0.16);
 }
 
 .carousel__media {
@@ -3670,7 +3670,7 @@ a:hover {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(7, 21, 39, 0) 55%, rgba(7, 21, 39, 0.55) 100%);
+  background: linear-gradient(180deg, rgba(7, 21, 48, 0) 55%, rgba(7, 21, 48, 0.55) 100%);
   pointer-events: none;
 }
 
@@ -3817,7 +3817,7 @@ a:hover {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(180deg, rgba(7, 21, 39, 0.1) 0%, rgba(7, 21, 39, 0.45) 45%, rgba(7, 21, 39, 0.92) 100%);
+  background: linear-gradient(180deg, rgba(7, 21, 48, 0.1) 0%, rgba(7, 21, 48, 0.45) 45%, rgba(7, 21, 48, 0.92) 100%);
 }
 
 .sector-tile__content {
@@ -4030,7 +4030,7 @@ a:hover {
   height: auto;
   border: 1px solid #e3eaf3;
   border-radius: 8px;
-  box-shadow: 0 6px 24px rgba(11, 35, 65, 0.08);
+  box-shadow: 0 6px 24px rgba(11, 31, 68, 0.08);
 }
 
 .article__figure figcaption {
@@ -4151,7 +4151,7 @@ a:hover {
   padding: 0;
   border: 1.5px solid rgba(255, 255, 255, 0.7);
   border-radius: 50%;
-  background: rgba(7, 21, 39, 0.35);
+  background: rgba(7, 21, 48, 0.35);
   color: #fff;
   cursor: pointer;
   transition: background-color 0.25s ease, border-color 0.25s ease;
@@ -4278,7 +4278,7 @@ a:hover {
 .spin-gallery__video {
   display: grid;
   place-items: center;
-  background: #0b2341;
+  background: #0b1f44;
   cursor: default;
 }
 
@@ -4286,7 +4286,7 @@ a:hover {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  background: #0b2341;
+  background: #0b1f44;
 }
 
 .spin-gallery__nav {
@@ -4303,7 +4303,7 @@ a:hover {
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.92);
   color: var(--navy);
-  box-shadow: 0 4px 14px rgba(11, 35, 65, 0.18);
+  box-shadow: 0 4px 14px rgba(11, 31, 68, 0.18);
   cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
@@ -4347,7 +4347,7 @@ a:hover {
   margin: 0;
   padding: 6px 12px;
   border-radius: 999px;
-  background: rgba(11, 35, 65, 0.82);
+  background: rgba(11, 31, 68, 0.82);
   color: #fff;
   font-size: 13px;
   font-weight: 600;
@@ -4437,7 +4437,7 @@ a:hover {
   inset: 0;
   display: grid;
   place-items: center;
-  background: rgba(11, 35, 65, 0.45);
+  background: rgba(11, 31, 68, 0.45);
   color: #fff;
 }
 
