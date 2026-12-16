@@ -296,7 +296,7 @@
         (data.get('mensaje') || '').trim(),
       ];
 
-      var target = whatsappBase || 'https://wa.me/51972431214';
+      var target = whatsappBase || 'https://wa.me/51989912335';
       var url = target + (target.indexOf('?') > -1 ? '&' : '?') + 'text=' + encodeURIComponent(lines.join('\n'));
 
       var opened = window.open(url, '_blank', 'noopener,noreferrer');
