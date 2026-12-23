@@ -1,5 +1,5 @@
 /* =====================================================================
-   Senergy — comportamiento del sitio
+   Innova Industria — comportamiento del sitio
    JavaScript vanilla, sin dependencias externas.
    ===================================================================== */
 (function () {
@@ -285,7 +285,7 @@
 
       var data = new FormData(form);
       var lines = [
-        'Consulta desde el sitio web de Senergy',
+        'Consulta desde el sitio web de Innova Industria',
         '-----------------------------',
         'Nombre: ' + (data.get('nombre') || ''),
         'Empresa: ' + (data.get('empresa') || 'No indicada'),
